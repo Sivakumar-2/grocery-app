@@ -18,13 +18,19 @@
 
 <h2>Expiring Soon</h2>
 <ul id="expiringList"></ul>
-
 <script>
+   
+const API_URL = "https://grocery-app-5gsu.onrender.com";
+
 async function addItem() {
   const name = document.getElementById("name").value;
   const expiryDate = document.getElementById("date").value;
+   if (!name || !expiryDate) {
+  alert("Please enter all fields");
+  return;
+   }
 
-  await fetch("http://localhost:5000/items", {
+  await fetch(`${API_URL}/items`, {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({ name, expiryDate })
@@ -42,10 +48,10 @@ function formatDate(dateStr) {
 }
 
 async function loadItems() {
-  const res = await fetch("http://localhost:5000/items");
+  const res = await fetch(`${API_URL}/items`);
   const data = await res.json();
 
-  const expRes = await fetch("http://localhost:5000/expiring");
+  const expRes = await fetch(`${API_URL}/expiring`);
   const expiring = await expRes.json();
 
   if (expiring.length > 0) {
@@ -74,6 +80,5 @@ async function loadItems() {
 
 loadItems();
 </script>
-
 </body>
 </html>
