@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <h1>Grocery Waste Management System</h1>
+
+<h2>Add Item</h2>
+<input id="name" placeholder="Item name">
+<input id="date" type="date">
+<button onclick="addItem()">Add</button>
+
+<h2>All Items</h2>
+<ul id="list"></ul>
+
+<h2>Expiring Soon</h2>
+<ul id="expiringList"></ul>
+
+<script>
+async function addItem() {
+  const name = document.getElementById("name").value;
+  const expiryDate = document.getElementById("date").value;
+
+  await fetch("http://localhost:5000/items", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ name, expiryDate })
+  });
+
+  document.getElementById("name").value = "";
+  document.getElementById("date").value = "";
+
+  loadItems();
+}
+
+function formatDate(dateStr) {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString("en-GB");
+}
+
+async function loadItems() {
+  const res = await fetch("http://localhost:5000/items");
+  const data = await res.json();
+
+  const expRes = await fetch("http://localhost:5000/expiring");
+  const expiring = await expRes.json();
+
+  if (expiring.length > 0) {
+    alert("You have " + expiring.length + " item(s) expiring soon!");
+  }
+
+  const list = document.getElementById("list");
+  const expList = document.getElementById("expiringList");
+
+  list.innerHTML = "";
+  expList.innerHTML = "";
+
+  data.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item.name + " - " + formatDate(item.expiryDate);
+    list.appendChild(li);
+  });
+
+  expiring.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item.name + " - " + formatDate(item.expiryDate);
+    li.style.color = "red";
+    expList.appendChild(li);
+  });
+}
+
+loadItems();
+</script>
+
+</body>
+</html>
